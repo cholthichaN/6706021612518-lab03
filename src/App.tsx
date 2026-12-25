@@ -28,6 +28,7 @@ import { loadItems, saveItems } from "./data/store";
 import { addItem, borrowItem, listAvailable, removeItem, returnItem } from "./domain/borrowRules";
 import type { Equipment } from "./types";
 import { AddForm } from "./components/AddForm";
+import { useDocumentTitle } from "./hooks/useDocumentTitle";
 
 // ผู้ยืมของแอปนี้ ลบ // ข้างหน้าเมื่อเริ่ม CP2
 const USER_ID = "ก้อง";
@@ -36,6 +37,9 @@ export default function App() {
   const [items, setItems] = useState<Equipment[]>(loadItems);
   const available = listAvailable(items);
   const [message, setMessage] = useState("");
+  const [open, setOpen] = useState(true);
+
+  useDocumentTitle(`ว่าง ${available.length} ชิ้น`);
 
   function handleBorrow(id: number){
     try {
@@ -112,9 +116,14 @@ export default function App() {
         onReturn={handleReturn}
         onRemove={handleRemove}
       />
-      <AddForm onAdd={handleAdd}/>
 
       {message && <p role="alert">{message}</p>}
+
+      <button onClick={() => setOpen(open === false)}>
+        {open ? "ซ่อนฟอร์ม" : "เปิดฟอร์ม"}
+      </button>
+      {open && <AddForm onAdd={handleAdd} />}
+
     </main>
   );
 }
