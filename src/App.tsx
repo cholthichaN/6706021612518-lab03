@@ -25,8 +25,9 @@
 import { useState } from "react";
 import { EquipmentList } from "./components/EquipmentList";
 import { loadItems, saveItems } from "./data/store";
-import { borrowItem, listAvailable, removeItem, returnItem } from "./domain/borrowRules";
+import { addItem, borrowItem, listAvailable, removeItem, returnItem } from "./domain/borrowRules";
 import type { Equipment } from "./types";
+import { AddForm } from "./components/AddForm";
 
 // ผู้ยืมของแอปนี้ ลบ // ข้างหน้าเมื่อเริ่ม CP2
 const USER_ID = "ก้อง";
@@ -34,14 +35,20 @@ const USER_ID = "ก้อง";
 export default function App() {
   const [items, setItems] = useState<Equipment[]>(loadItems);
   const available = listAvailable(items);
+  const [message, setMessage] = useState("");
 
   function handleBorrow(id: number){
     try {
       const next = borrowItem(items, id, USER_ID);
       setItems(next);
       saveItems(next);
+      setMessage("");
     }catch (err){
-      console.error(err);
+      if(err instanceof Error){
+        setMessage(err.message);
+      }else{
+        setMessage("เกิดข้อผิดพลาด");
+      }
     }
   }
 
@@ -50,8 +57,13 @@ export default function App() {
       const next = returnItem(items, id);
       setItems(next);
       saveItems(next);
+      setMessage("");
     }catch (err){
-      console.error(err);
+      if(err instanceof Error){
+        setMessage(err.message);
+      }else{
+        setMessage("เกิดข้อผิดพลาด");
+      }
     }
   }
 
@@ -60,8 +72,30 @@ export default function App() {
       const next = removeItem(items, id);
       setItems(next);
       saveItems(next);
+      setMessage("");
     }catch (err){
-      console.error(err);
+      if(err instanceof Error){
+        setMessage(err.message);
+      }else{
+        setMessage("เกิดข้อผิดพลาด");
+      }
+    }
+  }
+
+  function handleAdd(name: string): boolean {
+    try {
+      const next = addItem(items, name);
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+      return true;
+    } catch (err) {
+      if(err instanceof Error){
+        setMessage(err.message);
+      }else{
+        setMessage("เกิดข้อผิดพลาด");
+      }
+      return false;
     }
   }
 
@@ -78,6 +112,9 @@ export default function App() {
         onReturn={handleReturn}
         onRemove={handleRemove}
       />
+      <AddForm onAdd={handleAdd}/>
+
+      {message && <p role="alert">{message}</p>}
     </main>
   );
 }
